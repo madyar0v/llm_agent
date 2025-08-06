@@ -1,5 +1,25 @@
 import os
 
+from google.genai import types
+
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",
+    description="Writes specified content into the specified file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file to write content into, relative to the working directory. If not provided, will throw an error.",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="The content to write into the file. If not provided, overwrites existing file with nothing or creates new empty file.",
+            ),
+        },
+    ),
+)
+
 
 def write_file(working_directory, file_path, content):
     try:
@@ -16,16 +36,8 @@ def write_file(working_directory, file_path, content):
         return f"Error: {e}"
 
     try:
-        if not os.path.exists(full_path):
-            with open(full_path, "w") as f:
-                f.write()
-    except Exception as e:
-        return f"Error: {e}"
-
-    try:
-        if os.path.exists(full_path):
-            with open(full_path, "w") as f:
-                f.write(content)
+        with open(full_path, "w") as f:
+            f.write(content)
     except Exception as e:
         return f"Error: {e}"
 

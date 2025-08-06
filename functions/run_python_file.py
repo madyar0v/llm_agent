@@ -1,6 +1,27 @@
 import os
 import subprocess
 
+from google.genai import types
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Runs python file in the specified path with optional arguments, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The python file to run, relative to the working directory. If not provided, will throw an error.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(type=types.Type.STRING),
+                description="Optional list of arguments for the python program. If not provided, defaults to empty list.",
+            ),
+        },
+    ),
+)
+
 
 def run_python_file(working_directory, file_path, args=[]):
     try:
@@ -37,7 +58,7 @@ def run_python_file(working_directory, file_path, args=[]):
         completed_process = subprocess.run(
             args=cmd, capture_output=True, timeout=30, check=True
         )
-        if not completed_process.stdout:
+        if not completed_process.stdout and not completed_process.stderr:
             return "No output produced"
         return f"STDOUT: {completed_process.stdout}\nSTDERR: {completed_process.stderr}"
     except subprocess.CalledProcessError as e:
